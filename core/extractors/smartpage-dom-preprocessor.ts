@@ -8,6 +8,12 @@
 
 import { resolveImageSource, isSignificantVisualElement } from '../../utils/dom-helpers';
 
+function moveChildren(src: Element, dst: Element): void {
+  while (src.firstChild) {
+    dst.appendChild(src.firstChild);
+  }
+}
+
 export interface LiveDomCaptureResult {
   cleanup: () => void;
   canvasMap: Map<string, HTMLCanvasElement>;
@@ -350,12 +356,11 @@ function normalizeBoldElements(root: HTMLElement): void {
     const htmlEl = el as HTMLElement;
     if (htmlEl.tagName === 'P' || htmlEl.tagName === 'DIV' || htmlEl.tagName === 'LI') {
       const strong = document.createElement('strong');
-      strong.innerHTML = htmlEl.innerHTML;
-      htmlEl.innerHTML = '';
+      moveChildren(htmlEl, strong);
       htmlEl.appendChild(strong);
     } else if (htmlEl.tagName !== 'STRONG' && htmlEl.tagName !== 'B') {
       const strong = document.createElement('strong');
-      strong.innerHTML = htmlEl.innerHTML;
+      moveChildren(htmlEl, strong);
       htmlEl.replaceWith(strong);
     }
   }
@@ -378,12 +383,11 @@ function normalizeBoldElements(root: HTMLElement): void {
       if (text && text.length > 0 && text.length < 250) {
         if (htmlEl.tagName === 'P' || htmlEl.tagName === 'DIV' || htmlEl.tagName === 'LI') {
           const strong = document.createElement('strong');
-          strong.innerHTML = htmlEl.innerHTML;
-          htmlEl.innerHTML = '';
+          moveChildren(htmlEl, strong);
           htmlEl.appendChild(strong);
         } else {
           const strong = document.createElement('strong');
-          strong.innerHTML = htmlEl.innerHTML;
+          moveChildren(htmlEl, strong);
           htmlEl.replaceWith(strong);
         }
       }
@@ -447,7 +451,7 @@ function normalizeQuotes(root: HTMLElement): void {
     if (el.tagName !== 'BLOCKQUOTE') {
       const bq = document.createElement('blockquote');
       bq.setAttribute('data-ps-quote', 'true');
-      bq.innerHTML = el.innerHTML;
+      moveChildren(el, bq);
       el.replaceWith(bq);
     }
   }
@@ -522,7 +526,7 @@ function normalizeListStructures(root: HTMLElement): void {
       const isSubList = /^[a-zA-Z][.)、]$/.test(marker);
 
       const li = document.createElement('li');
-      li.innerHTML = next.innerHTML;
+      moveChildren(next, li);
       if (isSubList) {
         li.setAttribute('data-sublist', 'true');
       }

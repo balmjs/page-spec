@@ -11,6 +11,8 @@ dist
 *.log
 .DS_Store
 *.local
+.env
+.env.*
 .temp_release_notes.md
 
 # IDE

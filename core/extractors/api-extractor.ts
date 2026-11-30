@@ -522,7 +522,9 @@ export function normalizePseudoTables(root: HTMLElement): void {
       cells.forEach((cell) => {
         const cellTag = rowIndex === 0 || cell.getAttribute('role') === 'columnheader' ? 'th' : 'td';
         const td = document.createElement(cellTag);
-        td.innerHTML = cell.innerHTML.trim();
+        for (const child of Array.from(cell.childNodes)) {
+          td.appendChild(child.cloneNode(true));
+        }
         tr.appendChild(td);
       });
 

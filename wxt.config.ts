@@ -7,12 +7,12 @@ export default defineConfig({
     plugins: [vue()],
   }),
   zip: {
-    excludeSources: ['AGENTS.md', 'docs/**'],
+    excludeSources: ['AGENTS.md', 'docs/**', '.env*'],
   },
   manifest: ({ browser }) => ({
     name: 'PageSpec — Web PRD, Design & API to Markdown',
     short_name: 'PageSpec',
-    description: 'Extract web PRDs, UI design artboards, and API specs into structured local Markdown bundles for AI coding agents.',
+    description: 'Extract web PRDs, interactive prototypes, UI design artboards, and API specs into local Markdown bundles for AI coding agents.',
     ...(browser === 'firefox'
       ? {
           browser_specific_settings: {
@@ -31,7 +31,8 @@ export default defineConfig({
       'storage',
       'downloads',
       'webNavigation',
-      ...(browser === 'firefox' ? [] : ['scripting', 'sidePanel']),
+      'scripting',
+      ...(browser === 'firefox' ? [] : ['sidePanel']),
     ],
     host_permissions: ['<all_urls>'],
     action: {

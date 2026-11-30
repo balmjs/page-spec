@@ -1,6 +1,6 @@
 # Privacy Policy for PageSpec
 
-**Last Updated:** November 26, 2026
+**Last Updated:** November 29, 2026
 
 ## 1. Overview
 
@@ -15,7 +15,7 @@ We believe strongly in user privacy. **PageSpec does NOT collect, sell, track, o
 - **100% Local Offline Core**: All document extraction, image downloading, Markdown conversion, section trimming, and incremental diff computation run locally inside your browser.
 - **No Analytics, Ads, or Telemetry**: PageSpec contains zero analytics SDKs, advertising scripts, or background tracking code.
 - **No External AI APIs**: PageSpec never sends your documents or source code to external LLM or cloud AI services. Extracted Markdown is saved locally for you to use with your own tools.
-- **No Unprompted Page Instrumentation**: PageSpec never hooks `window.fetch` or `console.error` during normal browsing. Main-world inspection runs strictly on demand when you explicitly scan an API documentation tab or actively use the optional QA Companion tab.
+- **No Unprompted Page Instrumentation**: PageSpec never hooks `window.fetch` or `console.error` during normal browsing. Main-world inspection runs strictly on demand when you explicitly scan an API documentation tab, extract an Axure interactive prototype PRD, or actively use the optional QA Companion tab.
 - **Optional Self-Hosted SpecLoop Integration**: Only if you explicitly enter your own self-hosted **SpecLoop** server URL, authorize an API token, and opt in to syncing a task or submitting a QA test failure, PageSpec transmits the selected specification bundle, QA note, viewport screenshot, and sanitized error summary directly to the server URL you configured. PageSpec never transmits data automatically without your explicit action, and QA diagnostics never collect request bodies, `Authorization` headers, or cookies.
 
 ---
@@ -31,7 +31,7 @@ PageSpec requests only the permissions required for its user-initiated features:
 | `storage` | Persists local preferences on your device (bound folder handle metadata, per-project specs root directory name, UI language, last active tab, and optional user-configured SpecLoop server settings). All preferences stay local (`chrome.storage.local`) and are never synced to developer servers. |
 | `downloads` | Saves extracted Markdown bundles as downloadable `.zip` or `.md` files when direct folder writing is unavailable or not selected. |
 | `webNavigation` | Enumerates iframe hierarchies on the active documentation page (such as nested Axure or wiki layouts) to locate the primary specification content frame. |
-| `sidePanel` | Lets you keep the PageSpec panel open in Chrome's side panel while browsing specifications or running QA checks. |
+| `sidePanel` | Lets you keep the PageSpec panel open in Chrome's side panel (Firefox uses native `sidebar_action`) while browsing specifications or running QA checks. |
 | `host_permissions: ["<all_urls>"]` | Required because documentation, design tools, and API portals are hosted across arbitrary public and private/intranet domains chosen by the user. |
 
 ---
@@ -40,7 +40,7 @@ PageSpec requests only the permissions required for its user-initiated features:
 
 - **Local Project Directory Access**: When you explicitly select a local project folder, your browser grants a local directory handle used strictly to write extracted Markdown files, incremental `.diff.md` files, and co-located `./assets/` inside your chosen specs directory (default `specs/{prd,design,api,qa}`).
 - **Data Retention**: All saved preferences, directory handles, and optional self-hosted SpecLoop tokens remain strictly on your local device until you remove them.
-- **How to Delete Your Data**: You can unbind your local project folder or disconnect SpecLoop at any time inside PageSpec's **Settings** tab, or remove all extension data permanently by uninstalling the Extension from Chrome.
+- **How to Delete Your Data**: You can unbind your local project folder or disconnect SpecLoop at any time inside PageSpec's **Settings** tab, or remove all extension data permanently by uninstalling the Extension from your browser.
 
 ---
 

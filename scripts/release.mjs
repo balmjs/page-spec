@@ -155,6 +155,7 @@ async function main() {
   const isDraft = args.includes('--draft');
   const isPrerelease = args.includes('--prerelease');
   const skipBuild = args.includes('--skip-build');
+  const localGhRelease = args.includes('--local-gh-release');
   const skipGitCheck = args.includes('--force') || isDryRun;
 
   log(`\n${colors.bold}${colors.magenta}🚀 PageSpec 插件自动化发布工具${colors.reset}\n`);
@@ -239,11 +240,15 @@ async function main() {
     process.exit(1);
   }
 
-  // 4. 类型检查与代码构建
+  // 4. 类型检查、单元测试与代码构建
   if (!skipBuild) {
     info('执行 TypeScript 类型检查 (pnpm typecheck)...');
     run('pnpm typecheck', { stdio: 'inherit' });
     success('类型检查通过');
+
+    info('执行单元测试 (pnpm test)...');
+    run('pnpm test', { stdio: 'inherit' });
+    success('单元测试通过');
 
     // 更新 package.json 保证打包出来的 zip 带有新的版本号
     pkg.version = targetVersion;
@@ -313,7 +318,16 @@ async function main() {
   run(`git push origin ${tagName}`);
   success(`已成功推送至 GitHub`);
 
-  // 8. 创建 GitHub Release 并上传资产
+  // 8. 由 GitHub Actions (.github/workflows/release.yml) 监听 Tag 自动创建 Release，避免与本地 gh release create 竞争覆盖
+  if (!localGhRelease) {
+    log(`\n${colors.bold}${colors.green}🎉 Tag ${tagName} 已推送！${colors.reset}`);
+    log(`🤖 GitHub Actions 正在自动构建并发布 Release（如需手动兜底可加 --local-gh-release）：`);
+    log(`   Actions: https://github.com/balmjs/page-spec/actions`);
+    log(`   Release: https://github.com/balmjs/page-spec/releases/tag/${tagName}\n`);
+    return;
+  }
+
+  // 8b. 可选本地创建 GitHub Release 并上传资产
   const tempNotesFile = resolve(rootDir, '.temp_release_notes.md');
   writeFileSync(tempNotesFile, releaseNotes, 'utf-8');
 

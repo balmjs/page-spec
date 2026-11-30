@@ -154,15 +154,22 @@ export default defineContentScript({
               });
 
               const reader = new FileReader();
-              reader.onloadend = () => {
+              reader.onloadend = async () => {
                 const base64Url = reader.result as string;
                 const filename = `${result.sanitizedTitle}-design.zip`;
 
-                browser.runtime.sendMessage({
-                  type: 'TRIGGER_DOWNLOAD',
-                  url: base64Url,
-                  filename,
-                });
+                const dlRes: any = await browser.runtime
+                  .sendMessage({
+                    type: 'TRIGGER_DOWNLOAD',
+                    url: base64Url,
+                    filename,
+                  })
+                  .catch((e) => ({ ok: false, error: e?.message || String(e) }));
+
+                if (dlRes && dlRes.ok === false) {
+                  sendResponse({ ok: false, error: dlRes.error || 'Download failed' });
+                  return;
+                }
 
                 sendResponse({
                   ok: true,
@@ -245,15 +252,22 @@ export default defineContentScript({
               });
 
               const reader = new FileReader();
-              reader.onloadend = () => {
+              reader.onloadend = async () => {
                 const base64Url = reader.result as string;
                 const filename = `${result.sanitizedTitle}-prd.zip`;
 
-                browser.runtime.sendMessage({
-                  type: 'TRIGGER_DOWNLOAD',
-                  url: base64Url,
-                  filename,
-                });
+                const dlRes: any = await browser.runtime
+                  .sendMessage({
+                    type: 'TRIGGER_DOWNLOAD',
+                    url: base64Url,
+                    filename,
+                  })
+                  .catch((e) => ({ ok: false, error: e?.message || String(e) }));
+
+                if (dlRes && dlRes.ok === false) {
+                  sendResponse({ ok: false, error: dlRes.error || 'Download failed' });
+                  return;
+                }
 
                 sendResponse({
                   ok: true,
@@ -329,15 +343,22 @@ export default defineContentScript({
             if (saveMode === 'download') {
               const blob = new Blob([result.markdown], { type: 'text/markdown;charset=utf-8' });
               const reader = new FileReader();
-              reader.onloadend = () => {
+              reader.onloadend = async () => {
                 const base64Url = reader.result as string;
                 const filename = `${result.sanitizedTitle}-api.md`;
 
-                browser.runtime.sendMessage({
-                  type: 'TRIGGER_DOWNLOAD',
-                  url: base64Url,
-                  filename,
-                });
+                const dlRes: any = await browser.runtime
+                  .sendMessage({
+                    type: 'TRIGGER_DOWNLOAD',
+                    url: base64Url,
+                    filename,
+                  })
+                  .catch((e) => ({ ok: false, error: e?.message || String(e) }));
+
+                if (dlRes && dlRes.ok === false) {
+                  sendResponse({ ok: false, error: dlRes.error || 'Download failed' });
+                  return;
+                }
 
                 sendResponse({
                   ok: true,

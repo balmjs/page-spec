@@ -128,7 +128,13 @@ export function findDocumentContainer(doc: Document = document): Element | null 
     const parsed = reader.parse();
     if (parsed && parsed.content) {
       const div = document.createElement('div');
-      div.innerHTML = parsed.content;
+      const parsedDoc = new DOMParser().parseFromString(parsed.content, 'text/html');
+      if (parsedDoc?.body) {
+        while (parsedDoc.body.firstChild) {
+          div.appendChild(document.importNode(parsedDoc.body.firstChild, true));
+          parsedDoc.body.removeChild(parsedDoc.body.firstChild);
+        }
+      }
       return div;
     }
   } catch {

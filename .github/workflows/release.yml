@@ -31,13 +31,16 @@ jobs:
           cache: 'pnpm'
 
       - name: Install dependencies
-        run: pnpm install
+        run: pnpm install --frozen-lockfile
 
       - name: Prepare WXT types
         run: pnpm exec wxt prepare
 
       - name: Type check
         run: pnpm typecheck
+
+      - name: Run unit tests
+        run: pnpm test
 
       - name: Build & Zip Chrome Extension
         run: pnpm zip
@@ -46,6 +49,7 @@ jobs:
         run: pnpm zip:firefox
 
       - name: Publish to GitHub Releases
+        if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
           files: |

@@ -141,6 +141,7 @@ const isDetectingFrames = ref(false);
 const savedDirHandle = ref<FileSystemDirectoryHandle | null>(null);
 const dirName = ref<string>('');
 const isFsSupported = ref(isFileSystemAccessSupported());
+const currentWindowId = ref<number | null>(null);
 const specsRootSettings = ref<SpecsRootSettings>({
   defaultRootDir: DEFAULT_SPECS_ROOT_DIR,
   projectOverrides: {},
@@ -567,6 +568,15 @@ function handleStorageChanged(
 }
 
 onMounted(async () => {
+  browser.windows
+    ?.getCurrent?.()
+    .then((win) => {
+      if (typeof win?.id === 'number') {
+        currentWindowId.value = win.id;
+      }
+    })
+    .catch(() => {});
+
   const [, stored, rootSettings, slConfig, savedHandle] = await Promise.all([
     initLocale(),
     browser.storage.local
@@ -803,6 +813,10 @@ async function ensureTargetDirectoryReady(): Promise<FileSystemDirectoryHandle> 
 }
 
 async function handleSelectDirectory() {
+  if (!isFsSupported.value) {
+    extractionError.value = t('errFsUnsupported');
+    return;
+  }
   try {
     extractionError.value = '';
     const handle = await pickRequirementsDirectory();
@@ -1369,9 +1383,25 @@ async function handleExtractApi(mode: 'directory' | 'download') {
   }
 }
 
-function openSidePanel() {
+async function openSidePanel() {
   persistActiveTab(currentTab.value);
-  browser.runtime.sendMessage({ type: 'OPEN_SIDEPANEL' });
+  try {
+    const sidebarAction = (browser as any)?.sidebarAction;
+    if (typeof sidebarAction?.open === 'function') {
+      await sidebarAction.open();
+      window.close();
+      return;
+    }
+    const chromeSidePanel = (globalThis as any).chrome?.sidePanel;
+    if (typeof chromeSidePanel?.open === 'function' && currentWindowId.value !== null) {
+      await chromeSidePanel.open({ windowId: currentWindowId.value });
+      window.close();
+      return;
+    }
+  } catch {
+    // Fallback to background message below
+  }
+  await browser.runtime.sendMessage({ type: 'OPEN_SIDEPANEL' }).catch(() => {});
   window.close();
 }
 </script>
@@ -1587,6 +1617,7 @@ function openSidePanel() {
 
           <div class="space-y-2 pt-1">
             <button
+              v-if="isFsSupported"
               @click="handleExtractPrd('directory')"
               :disabled="isExtracting"
               class="w-full py-2.5 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-medium text-xs flex items-center justify-center space-x-2 shadow transition active:scale-[0.99] cursor-pointer"
@@ -1618,7 +1649,11 @@ function openSidePanel() {
             <button
               @click="handleExtractPrd('zip')"
               :disabled="isExtracting"
-              class="w-full py-2 px-4 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 disabled:opacity-50 text-slate-700 dark:text-slate-200 font-medium text-xs flex items-center justify-center space-x-2 transition cursor-pointer"
+              :class="
+                isFsSupported
+                  ? 'w-full py-2 px-4 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 disabled:opacity-50 text-slate-700 dark:text-slate-200 font-medium text-xs flex items-center justify-center space-x-2 transition cursor-pointer'
+                  : 'w-full py-2.5 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-medium text-xs flex items-center justify-center space-x-2 shadow transition active:scale-[0.99] cursor-pointer'
+              "
             >
               <Download class="w-3.5 h-3.5" />
               <span>{{ t('btnDownloadZip') }}</span>
@@ -1768,6 +1803,7 @@ function openSidePanel() {
 
           <div class="space-y-2 pt-1">
             <button
+              v-if="isFsSupported"
               @click="handleExtractDesign('directory')"
               :disabled="isExtracting || designArtboards.length === 0"
               class="w-full py-2.5 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-medium text-xs flex items-center justify-center space-x-2 shadow transition active:scale-[0.99] cursor-pointer"
@@ -1801,7 +1837,11 @@ function openSidePanel() {
             <button
               @click="handleExtractDesign('zip')"
               :disabled="isExtracting || designArtboards.length === 0"
-              class="w-full py-2 px-4 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 disabled:opacity-50 text-slate-700 dark:text-slate-200 font-medium text-xs flex items-center justify-center space-x-2 transition cursor-pointer"
+              :class="
+                isFsSupported
+                  ? 'w-full py-2 px-4 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 disabled:opacity-50 text-slate-700 dark:text-slate-200 font-medium text-xs flex items-center justify-center space-x-2 transition cursor-pointer'
+                  : 'w-full py-2.5 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-medium text-xs flex items-center justify-center space-x-2 shadow transition active:scale-[0.99] cursor-pointer'
+              "
             >
               <Download class="w-3.5 h-3.5" />
               <span>{{ t('btnDownloadDesignZip') }}</span>
@@ -1942,6 +1982,7 @@ function openSidePanel() {
 
           <div class="space-y-2 pt-1">
             <button
+              v-if="isFsSupported"
               @click="handleExtractApi('directory')"
               :disabled="isExtracting"
               class="w-full py-2.5 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-medium text-xs flex items-center justify-center space-x-2 shadow transition active:scale-[0.99] cursor-pointer"
@@ -1973,7 +2014,11 @@ function openSidePanel() {
             <button
               @click="handleExtractApi('download')"
               :disabled="isExtracting"
-              class="w-full py-2 px-4 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 disabled:opacity-50 text-slate-700 dark:text-slate-200 font-medium text-xs flex items-center justify-center space-x-2 transition cursor-pointer"
+              :class="
+                isFsSupported
+                  ? 'w-full py-2 px-4 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 disabled:opacity-50 text-slate-700 dark:text-slate-200 font-medium text-xs flex items-center justify-center space-x-2 transition cursor-pointer'
+                  : 'w-full py-2.5 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white font-medium text-xs flex items-center justify-center space-x-2 shadow transition active:scale-[0.99] cursor-pointer'
+              "
             >
               <Download class="w-3.5 h-3.5" />
               <span>{{ t('btnDownloadApiMd') }}</span>
@@ -2212,7 +2257,7 @@ function openSidePanel() {
             </div>
           </div>
 
-          <div class="flex space-x-2 pt-1">
+          <div v-if="isFsSupported" class="flex space-x-2 pt-1">
             <button
               @click="handleSelectDirectory"
               class="flex-1 py-2 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-xs flex items-center justify-center space-x-1.5 shadow transition cursor-pointer"
@@ -2228,6 +2273,9 @@ function openSidePanel() {
             >
               {{ t('btnUnbind') }}
             </button>
+          </div>
+          <div v-else class="p-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-400">
+            {{ t('errFsUnsupported') }}
           </div>
         </div>
 

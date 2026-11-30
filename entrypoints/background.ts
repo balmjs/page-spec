@@ -44,6 +44,48 @@ function safeOrigin(rawUrl: string): string {
   }
 }
 
+function getScriptingApi(): typeof chrome.scripting | undefined {
+  return (browser as any)?.scripting ?? (typeof chrome !== 'undefined' ? chrome.scripting : undefined);
+}
+
+function dataUrlToBlobUrl(dataUrl: string): string | null {
+  if (!dataUrl.startsWith('data:') || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function') {
+    return null;
+  }
+  const commaIdx = dataUrl.indexOf(',');
+  if (commaIdx === -1) return null;
+  const meta = dataUrl.slice(5, commaIdx);
+  const rawPayload = dataUrl.slice(commaIdx + 1);
+  const isBase64 = /;base64/i.test(meta);
+  const mime = meta.replace(/;base64/i, '').trim() || 'application/octet-stream';
+  let bytes: Uint8Array;
+  if (isBase64) {
+    bytes = base64ToUint8Array(rawPayload);
+  } else {
+    bytes = new TextEncoder().encode(decodeURIComponent(rawPayload));
+  }
+  const blob = new Blob([bytes as Uint8Array<ArrayBuffer>], { type: mime });
+  return URL.createObjectURL(blob);
+}
+
+function isMatchingOrUpgradedOrigin(senderOrigin: string, expectedOrigin: string): boolean {
+  if (!senderOrigin || !expectedOrigin) return false;
+  if (senderOrigin === expectedOrigin) return true;
+  try {
+    const s = new URL(senderOrigin);
+    const e = new URL(expectedOrigin);
+    return (
+      s.hostname === e.hostname &&
+      s.protocol === 'https:' &&
+      e.protocol === 'http:' &&
+      (!e.port || e.port === '80') &&
+      (!s.port || s.port === '443')
+    );
+  } catch {
+    return false;
+  }
+}
+
 export default defineBackground(() => {
   browser.runtime.onMessage.addListener((message, sender, sendResponse) => {
     if (!message || typeof message !== 'object') return false;
@@ -51,16 +93,30 @@ export default defineBackground(() => {
     // Trigger Browser Download
     if (message.type === 'TRIGGER_DOWNLOAD') {
       const { url, filename } = message;
+      let blobUrl: string | null = null;
+      try {
+        if (typeof url === 'string') {
+          blobUrl = dataUrlToBlobUrl(url);
+        }
+      } catch {
+        blobUrl = null;
+      }
       browser.downloads
         .download({
-          url,
+          url: blobUrl || url,
           filename,
           saveAs: false,
         })
         .then((downloadId) => {
+          if (blobUrl) {
+            setTimeout(() => URL.revokeObjectURL(blobUrl!), 60_000);
+          }
           sendResponse({ ok: true, downloadId });
         })
         .catch((err) => {
+          if (blobUrl) {
+            URL.revokeObjectURL(blobUrl);
+          }
           console.error('[PageSpec] Download failed:', err);
           sendResponse({ ok: false, error: err?.message || String(err) });
         });
@@ -71,7 +127,9 @@ export default defineBackground(() => {
     if (message.type === 'OPEN_SIDEPANEL') {
       (async () => {
         try {
-          if (typeof chrome !== 'undefined' && 'sidePanel' in chrome && (chrome.sidePanel as any)?.open) {
+          if ((browser as any)?.sidebarAction?.open) {
+            await (browser as any).sidebarAction.open();
+          } else if (typeof chrome !== 'undefined' && 'sidePanel' in chrome && (chrome.sidePanel as any)?.open) {
             const win = await chrome.windows.getCurrent();
             if (win?.id) {
               await (chrome.sidePanel as any).open({ windowId: win.id });
@@ -90,12 +148,13 @@ export default defineBackground(() => {
       const tabId = typeof message.tabId === 'number' ? message.tabId : sender?.tab?.id;
       const frameId = typeof message.frameId === 'number' ? message.frameId : (sender?.frameId ?? 0);
       (async () => {
-        if (!tabId || typeof chrome === 'undefined' || !chrome.scripting?.executeScript) {
+        const scriptingApi = getScriptingApi();
+        if (!tabId || !scriptingApi?.executeScript) {
           sendResponse({ ok: true, spec: null });
           return;
         }
         try {
-          const results = await chrome.scripting.executeScript({
+          const results = await scriptingApi.executeScript({
             target: { tabId, frameIds: [frameId] },
             world: 'MAIN',
             func: async () => {
@@ -157,12 +216,13 @@ export default defineBackground(() => {
     if (message.type === 'ARM_QA_DIAGNOSTICS') {
       const tabId = typeof message.tabId === 'number' ? message.tabId : sender?.tab?.id;
       (async () => {
-        if (!tabId || typeof chrome === 'undefined' || !chrome.scripting?.executeScript) {
+        const scriptingApi = getScriptingApi();
+        if (!tabId || !scriptingApi?.executeScript) {
           sendResponse({ ok: false });
           return;
         }
         try {
-          await chrome.scripting.executeScript({
+          await scriptingApi.executeScript({
             target: { tabId, frameIds: [0] },
             world: 'MAIN',
             func: () => {
@@ -293,12 +353,13 @@ export default defineBackground(() => {
     if (message.type === 'READ_QA_DIAGNOSTICS') {
       const tabId = typeof message.tabId === 'number' ? message.tabId : sender?.tab?.id;
       (async () => {
-        if (!tabId || typeof chrome === 'undefined' || !chrome.scripting?.executeScript) {
+        const scriptingApi = getScriptingApi();
+        if (!tabId || !scriptingApi?.executeScript) {
           sendResponse({ ok: false });
           return;
         }
         try {
-          const results = await chrome.scripting.executeScript({
+          const results = await scriptingApi.executeScript({
             target: { tabId, frameIds: [0] },
             world: 'MAIN',
             func: () => {
@@ -326,7 +387,10 @@ export default defineBackground(() => {
       (async () => {
         try {
           const windowId = sender?.tab?.windowId;
-          const dataUrl = await browser.tabs.captureVisibleTab(windowId as any, { format: 'png' });
+          const dataUrl =
+            typeof windowId === 'number'
+              ? await browser.tabs.captureVisibleTab(windowId, { format: 'png' })
+              : await (browser.tabs as any).captureVisibleTab({ format: 'png' });
           const base64 = dataUrl.replace(/^data:image\/\w+;base64,/, '');
           sendResponse({ ok: true, dataUrl, base64 });
         } catch (err: any) {
@@ -370,7 +434,10 @@ export default defineBackground(() => {
             }
           }
 
-          const dataUrl = await browser.tabs.captureVisibleTab(windowId as any, { format: 'png' });
+          const dataUrl =
+            typeof windowId === 'number'
+              ? await browser.tabs.captureVisibleTab(windowId, { format: 'png' })
+              : await (browser.tabs as any).captureVisibleTab({ format: 'png' });
           const rawBase64 = dataUrl.replace(/^data:image\/\w+;base64,/, '');
 
           if (!rect || rect.width <= 0 || rect.height <= 0) {
@@ -424,12 +491,13 @@ export default defineBackground(() => {
       const tabId = typeof message.tabId === 'number' ? message.tabId : sender?.tab?.id;
       const frameId = typeof message.frameId === 'number' ? message.frameId : (sender?.frameId ?? 0);
       (async () => {
-        if (!tabId || typeof chrome === 'undefined' || !chrome.scripting?.executeScript) {
+        const scriptingApi = getScriptingApi();
+        if (!tabId || !scriptingApi?.executeScript) {
           sendResponse({ ok: true, data: null });
           return;
         }
         try {
-          const results = await chrome.scripting.executeScript({
+          const results = await scriptingApi.executeScript({
             target: { tabId, frameIds: [frameId] },
             world: 'MAIN',
             func: () => {
@@ -551,13 +619,29 @@ export default defineBackground(() => {
           const configuredOrigin = safeOrigin(String(currentCfg.baseUrl || ''));
           const senderOrigin = safeOrigin(sender?.tab?.url || message.origin || '');
 
-          if (!senderOrigin || (senderOrigin !== pendingOrigin && senderOrigin !== configuredOrigin)) {
-            sendResponse({ ok: false, error: '授权来源域名不匹配，已拦截' });
+          if (
+            !senderOrigin ||
+            (!isMatchingOrUpgradedOrigin(senderOrigin, pendingOrigin) &&
+              !isMatchingOrUpgradedOrigin(senderOrigin, configuredOrigin))
+          ) {
+            sendResponse({ ok: false, error: 'Origin mismatch during SpecLoop authorization' });
             return;
           }
 
+          let resolvedBaseUrl = String(message.baseUrl || senderOrigin).trim().replace(/\/+$/, '');
+          const configuredBase = String(currentCfg.baseUrl || '').trim().replace(/\/+$/, '');
+          if (
+            configuredBase &&
+            isMatchingOrUpgradedOrigin(senderOrigin, configuredOrigin) &&
+            resolvedBaseUrl === senderOrigin &&
+            configuredBase.startsWith(configuredOrigin) &&
+            configuredBase.length > configuredOrigin.length
+          ) {
+            resolvedBaseUrl = `${senderOrigin}${configuredBase.slice(configuredOrigin.length)}`;
+          }
+
           const nextCfg = {
-            baseUrl: String(message.baseUrl || senderOrigin).trim().replace(/\/+$/, ''),
+            baseUrl: resolvedBaseUrl,
             apiToken: String(message.apiToken || '').trim(),
             defaultTaskId: currentCfg.defaultTaskId || '',
             defaultProjectId: String(message.defaultProjectId || currentCfg.defaultProjectId || '').trim(),
@@ -624,7 +708,13 @@ export default defineBackground(() => {
       const { url } = message;
       (async () => {
         try {
-          const resp = await fetch(url);
+          if (typeof url !== 'string' || !/^https?:\/\//i.test(url.trim())) {
+            throw new Error('Invalid image URL protocol');
+          }
+          let resp = await fetch(url, { credentials: 'include' }).catch(() => null as Response | null);
+          if (!resp || !resp.ok) {
+            resp = await fetch(url);
+          }
           if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
           const blob = await resp.blob();
           const mime = resp.headers.get('content-type') || blob.type || 'image/png';
