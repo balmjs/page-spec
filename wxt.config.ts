@@ -6,9 +6,26 @@ export default defineConfig({
   vite: () => ({
     plugins: [vue()],
   }),
+  zip: {
+    excludeSources: ['AGENTS.md', 'docs/**'],
+  },
   manifest: ({ browser }) => ({
-    name: 'PageSpec',
+    name: 'PageSpec — Web PRD, Design & API to Markdown',
+    short_name: 'PageSpec',
     description: 'Extract web PRDs, UI design artboards, and API specs into structured local Markdown bundles for AI coding agents.',
+    ...(browser === 'firefox'
+      ? {
+          browser_specific_settings: {
+            gecko: {
+              id: 'pagespec@balmjs.com',
+              strict_min_version: '140.0',
+              data_collection_permissions: {
+                required: ['none'],
+              },
+            },
+          },
+        }
+      : {}),
     permissions: [
       'activeTab',
       'storage',
