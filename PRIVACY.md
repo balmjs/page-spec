@@ -59,7 +59,7 @@ PageSpec is licensed under the MIT License. The complete source code is publicly
 
 ## 7. Changes to This Policy
 
-If PageSpec's data practices change in a future release, we will update this Privacy Policy and its "Last Updated" date before submitting the new version to the Chrome Web Store.
+If PageSpec's data practices change in a future release, we will update this Privacy Policy and its "Last Updated" date before submitting the new version to the Chrome Web Store or Firefox Add-ons.
 
 ---
 

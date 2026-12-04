@@ -83,28 +83,34 @@ Simply bind your local project root folder once—PageSpec extracts authenticate
 
 ## 📦 Installation & Getting Started
 
-### Ready-to-Use Builds (Releases)
+> **Store Listing Status**: Chrome Web Store and Firefox Add-ons submissions are currently under review. Until store listings go live, install the pre-built release packages from [GitHub Releases](https://github.com/balmjs/page-spec/releases) below (works across Linux, macOS, and Windows).
 
-Pre-built extension packages are available on [GitHub Releases](https://github.com/balmjs/page-spec/releases):
+### Pre-Built Packages (GitHub Releases)
 
-#### Chrome / Edge / Brave (Chromium-based Browsers)
-1. Download `page-spec-<version>-chrome.zip` from [Releases](https://github.com/balmjs/page-spec/releases).
-2. Unzip the file into a folder.
-3. Open your browser extensions page (`chrome://extensions/` or `edge://extensions/`).
+#### Chrome / Edge / Brave (Chromium-Based Browsers)
+1. Download `page-spec-<version>-chrome.zip` from [GitHub Releases](https://github.com/balmjs/page-spec/releases).
+2. Unzip the archive into a permanent local folder (do not delete this folder while the extension is loaded).
+3. Open your browser's extensions page (`chrome://extensions/` or `edge://extensions/`).
 4. Enable **"Developer mode"** in the top-right corner.
-5. Click **"Load unpacked"** and select the unzipped directory.
+5. Click **"Load unpacked"** and select the unzipped folder.
 
 #### Firefox
-1. Download `page-spec-<version>-firefox.zip` from [Releases](https://github.com/balmjs/page-spec/releases).
-2. Unzip the file into a folder.
+1. Download `page-spec-<version>-firefox.zip` from [GitHub Releases](https://github.com/balmjs/page-spec/releases).
+2. Unzip the archive into a local folder.
 3. Open `about:debugging#/runtime/this-firefox`.
-4. Click **"Load Temporary Add-on..."** and select the `manifest.json` file in the unzipped folder.
+4. Click **"Load Temporary Add-on..."** and select `manifest.json` inside the unzipped folder.
+   *(Note: Firefox automatically unloads temporary add-ons on browser restart; permanent one-click installation will be available once Firefox Add-ons review completes.)*
+
+### Quick Verification (First Extraction)
+1. Open any authenticated PRD, prototype, design board, or Swagger/OpenAPI page and click the **PageSpec** icon (or dock it in Chrome's Side Panel / Firefox Sidebar).
+2. Click **Bind Project Folder** once and select your local repository root (e.g. `my-app/`).
+3. Run an extraction—files and co-located assets write straight into `<project-root>/specs/{prd,design,api}/` (or download as `.zip` on browsers without File System Access).
 
 ---
 
 ## 🛠 Development & Build
 
-### Prerequisites
+### Prerequisites (Linux / macOS / Windows)
 - [Node.js](https://nodejs.org/) >= 20
 - [pnpm](https://pnpm.io/) >= 9
 
@@ -131,7 +137,7 @@ pnpm build:firefox
 pnpm zip
 pnpm zip:firefox
 
-# Automated release (bumps version, tags, packages, and publishes to GitHub Releases)
+# Automated release (interactively bumps version, builds Chrome & Firefox ZIPs, tags, and publishes to GitHub Releases)
 pnpm release
 ```
 

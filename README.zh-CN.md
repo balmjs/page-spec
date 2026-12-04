@@ -54,7 +54,7 @@
 
 ---
 
-## 💡 AI Agent Coding 推荐工作流
+## 💡 AI Agent Coding 工作流
 
 ```text
 [ 浏览器打开 PRD / 原型 / 在线设计稿 / Swagger 接口 ]
@@ -83,26 +83,32 @@
 
 ## 📦 安装与使用指南
 
-### 下载成品扩展（GitHub Releases）
+> **应用商店上架进度**：Chrome Web Store 与 Firefox Add-ons 商店审核中。正式上架前，请直接通过下方 [GitHub Releases](https://github.com/balmjs/page-spec/releases) 离线发布包完成安装（支持 Linux / macOS / Windows）。
 
-已编译打包好的插件发布包可直接在 [GitHub Releases](https://github.com/balmjs/page-spec/releases) 下载：
+### 离线发布包安装（GitHub Releases）
 
-#### Chrome / Edge 等 Chromium 内核浏览器
-1. 在 [Releases](https://github.com/balmjs/page-spec/releases) 页面下载 `page-spec-<version>-chrome.zip` 并解压。
+#### Chrome / Edge / Brave 等 Chromium 内核浏览器
+1. 在 [GitHub Releases](https://github.com/balmjs/page-spec/releases) 下载 `page-spec-<version>-chrome.zip` 并解压至一个固定本地目录（扩展启用期间请勿删除该目录）。
 2. 打开浏览器扩展管理页面（Chrome 访问 `chrome://extensions/`，Edge 访问 `edge://extensions/`）。
 3. 打开右上角 **「开发者模式」** 开关。
 4. 点击左上角 **「加载已解压的扩展程序」**，选择刚才解压出来的目录即可。
 
-#### Firefox (火狐浏览器)
-1. 在 [Releases](https://github.com/balmjs/page-spec/releases) 页面下载 `page-spec-<version>-firefox.zip` 并解压。
+#### Firefox（火狐浏览器）
+1. 在 [GitHub Releases](https://github.com/balmjs/page-spec/releases) 下载 `page-spec-<version>-firefox.zip` 并解压至本地目录。
 2. 打开调试页面 `about:debugging#/runtime/this-firefox`。
 3. 点击 **「临时载入附加组件...」**，选择解压目录下的 `manifest.json` 文件即可。
+   *（说明：Firefox 会在重启浏览器后自动卸载临时加载的扩展；待 Firefox Add-ons 商店审核通过后即可持久化一键安装。）*
+
+### 首次提取快速验证
+1. 打开任意带登录态的 PRD、原型、在线设计稿或 Swagger/OpenAPI 页面，点击 **PageSpec** 图标（或在 Chrome 侧边栏 / Firefox 侧栏常驻打开）。
+2. 首次点击 **绑定项目目录** 并选中你的本地代码仓根目录（如 `my-app/`）。
+3. 触发提取后，Markdown 与高清图片资源将自动写入 `<项目根目录>/specs/{prd,design,api}/`（不支持 File System Access API 的浏览器会自动降级为 `.zip` 下载）。
 
 ---
 
 ## 🛠 本地开发与构建
 
-### 环境要求
+### 环境要求（Linux / macOS / Windows）
 - [Node.js](https://nodejs.org/) >= 20
 - [pnpm](https://pnpm.io/) >= 9
 
@@ -129,7 +135,7 @@ pnpm build:firefox
 pnpm zip
 pnpm zip:firefox
 
-# 自动化发布（交互式选择版本号、构建双浏览器 ZIP 包、更新 Tag 并直传 GitHub Releases）
+# 自动化发布（交互式选择版本号、构建 Chrome 与 Firefox 双浏览器 ZIP 包、打 Tag 并发布至 GitHub Releases）
 pnpm release
 ```
 
