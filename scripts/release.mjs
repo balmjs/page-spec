@@ -130,7 +130,9 @@ function generateReleaseNotes(currentTag, prevTag) {
   }
 
   notes += `### 📦 安装指引 (Installation Guide)\n\n`;
-  notes += `#### Chrome / Edge 等 Chromium 内核浏览器\n`;
+  notes += `- **Chrome Web Store**: [一键安装](https://chromewebstore.google.com/detail/pagespec-%E2%80%94-web-prd-design/bbfpjmdgmgdgiobkfbnnidjbgnbfaeco)\n`;
+  notes += `- **Firefox Add-ons**: [一键安装](https://addons.mozilla.org/en-US/firefox/addon/page-spec/)\n\n`;
+  notes += `#### 离线安装：Chrome / Edge 等 Chromium 内核浏览器\n`;
   notes += `1. 下载附件中的 \`page-spec-${currentTag.replace(/^v/, '')}-chrome.zip\` 并解压。\n`;
   notes += `2. 打开浏览器扩展管理页面（Chrome 访问 \`chrome://extensions/\`，Edge 访问 \`edge://extensions/\`）。\n`;
   notes += `3. 打开右上角 **「开发者模式」** 开关。\n`;

@@ -10,6 +10,8 @@
 </p>
 
 <p align="center">
+  <a href="https://chromewebstore.google.com/detail/pagespec-%E2%80%94-web-prd-design/bbfpjmdgmgdgiobkfbnnidjbgnbfaeco"><img src="https://img.shields.io/badge/Chrome_%E5%BA%94%E7%94%A8%E5%95%86%E5%BA%97-%E4%B8%80%E9%94%AE%E5%AE%89%E8%A3%85-4285F4?logo=googlechrome&logoColor=white" alt="Chrome Web Store" /></a>
+  <a href="https://addons.mozilla.org/en-US/firefox/addon/page-spec/"><img src="https://img.shields.io/badge/Firefox_%E9%99%84%E5%8A%A0%E7%BB%84%E4%BB%B6-%E4%B8%80%E9%94%AE%E5%AE%89%E8%A3%85-FF7139?logo=firefoxbrowser&logoColor=white" alt="Firefox Add-ons" /></a>
   <a href="https://github.com/balmjs/page-spec/releases"><img src="https://img.shields.io/github/v/release/balmjs/page-spec?color=indigo" alt="Release" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
   <a href="https://wxt.dev/"><img src="https://img.shields.io/badge/Framework-WXT-orange.svg" alt="WXT" /></a>
@@ -83,9 +85,13 @@
 
 ## 📦 安装与使用指南
 
-> **应用商店上架进度**：Chrome Web Store 与 Firefox Add-ons 商店审核中。正式上架前，请直接通过下方 [GitHub Releases](https://github.com/balmjs/page-spec/releases) 离线发布包完成安装（支持 Linux / macOS / Windows）。
+### 浏览器应用商店安装（推荐）
+- **Chrome / Edge / Brave 等 Chromium 内核浏览器**：[前往 Chrome Web Store 一键安装](https://chromewebstore.google.com/detail/pagespec-%E2%80%94-web-prd-design/bbfpjmdgmgdgiobkfbnnidjbgnbfaeco)
+- **Firefox（火狐浏览器）**：[前往 Firefox Add-ons 一键安装](https://addons.mozilla.org/en-US/firefox/addon/page-spec/)
 
 ### 离线发布包安装（GitHub Releases）
+
+如在企业内网等无法访问扩展商店的环境使用，可直接下载离线压缩包安装（支持 Linux / macOS / Windows）：
 
 #### Chrome / Edge / Brave 等 Chromium 内核浏览器
 1. 在 [GitHub Releases](https://github.com/balmjs/page-spec/releases) 下载 `page-spec-<version>-chrome.zip` 并解压至一个固定本地目录（扩展启用期间请勿删除该目录）。
@@ -97,7 +103,7 @@
 1. 在 [GitHub Releases](https://github.com/balmjs/page-spec/releases) 下载 `page-spec-<version>-firefox.zip` 并解压至本地目录。
 2. 打开调试页面 `about:debugging#/runtime/this-firefox`。
 3. 点击 **「临时载入附加组件...」**，选择解压目录下的 `manifest.json` 文件即可。
-   *（说明：Firefox 会在重启浏览器后自动卸载临时加载的扩展；待 Firefox Add-ons 商店审核通过后即可持久化一键安装。）*
+   *（说明：Firefox 会在重启浏览器后自动卸载临时加载的扩展；如需持久化一键安装，请直接从 [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/page-spec/) 安装。）*
 
 ### 首次提取快速验证
 1. 打开任意带登录态的 PRD、原型、在线设计稿或 Swagger/OpenAPI 页面，点击 **PageSpec** 图标（或在 Chrome 侧边栏 / Firefox 侧栏常驻打开）。

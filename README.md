@@ -10,6 +10,8 @@
 </p>
 
 <p align="center">
+  <a href="https://chromewebstore.google.com/detail/pagespec-%E2%80%94-web-prd-design/bbfpjmdgmgdgiobkfbnnidjbgnbfaeco"><img src="https://img.shields.io/badge/Chrome_Web_Store-Install-4285F4?logo=googlechrome&logoColor=white" alt="Chrome Web Store" /></a>
+  <a href="https://addons.mozilla.org/en-US/firefox/addon/page-spec/"><img src="https://img.shields.io/badge/Firefox_Add--ons-Install-FF7139?logo=firefoxbrowser&logoColor=white" alt="Firefox Add-ons" /></a>
   <a href="https://github.com/balmjs/page-spec/releases"><img src="https://img.shields.io/github/v/release/balmjs/page-spec?color=indigo" alt="Release" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" /></a>
   <a href="https://wxt.dev/"><img src="https://img.shields.io/badge/Framework-WXT-orange.svg" alt="WXT" /></a>
@@ -83,9 +85,13 @@ Simply bind your local project root folder once—PageSpec extracts authenticate
 
 ## 📦 Installation & Getting Started
 
-> **Store Listing Status**: Chrome Web Store and Firefox Add-ons submissions are currently under review. Until store listings go live, install the pre-built release packages from [GitHub Releases](https://github.com/balmjs/page-spec/releases) below (works across Linux, macOS, and Windows).
+### Browser Stores (Recommended)
+- **Chrome / Edge / Brave (Chromium)**: [Install from Chrome Web Store](https://chromewebstore.google.com/detail/pagespec-%E2%80%94-web-prd-design/bbfpjmdgmgdgiobkfbnnidjbgnbfaeco)
+- **Firefox**: [Install from Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/page-spec/)
 
-### Pre-Built Packages (GitHub Releases)
+### Offline Pre-Built Packages (GitHub Releases)
+
+For offline or intranet workstations where store access is unavailable (works across Linux, macOS, and Windows):
 
 #### Chrome / Edge / Brave (Chromium-Based Browsers)
 1. Download `page-spec-<version>-chrome.zip` from [GitHub Releases](https://github.com/balmjs/page-spec/releases).
@@ -99,7 +105,7 @@ Simply bind your local project root folder once—PageSpec extracts authenticate
 2. Unzip the archive into a local folder.
 3. Open `about:debugging#/runtime/this-firefox`.
 4. Click **"Load Temporary Add-on..."** and select `manifest.json` inside the unzipped folder.
-   *(Note: Firefox automatically unloads temporary add-ons on browser restart; permanent one-click installation will be available once Firefox Add-ons review completes.)*
+   *(Note: Firefox automatically unloads temporary add-ons on browser restart; for persistent one-click installation, use [Firefox Add-ons](https://addons.mozilla.org/en-US/firefox/addon/page-spec/).)*
 
 ### Quick Verification (First Extraction)
 1. Open any authenticated PRD, prototype, design board, or Swagger/OpenAPI page and click the **PageSpec** icon (or dock it in Chrome's Side Panel / Firefox Sidebar).
